@@ -28,12 +28,12 @@ node src/mini_cursor.mjs # 运行 Agent（必须在项目根目录启动，原�
 
 ## 需要知道的坑
 
-- **越界防护只覆盖一半**：`WORK_DIR` / `resolveSafePath()` 仅被 `read_file` 使用。`write_file`、`list_directory`、`execute_command` 用的是原始路径或 `process.cwd()`，不受 `workspace/` 约束。别假设沙箱是全局的。
-- **`WORK_DIR` = `process.cwd()/workspace`**，运行位置决定沙箱边界，因此必须在项目根目录启动。
-- **命令输出不回传给模型**：`execute_command` 用 `stdio: 'inherit'`，输出只进终端；工具返回值里只有成功/失败与退出码。模型看不到 `pnpm install` 的真实输出，排错时得自己看终端。
+- **路径沙箱覆盖全部四个工具**：`resolveSafePath()` 是唯一的路径入口，`read_file` / `write_file` / `list_directory` / `execute_command`（的 cwd）都过它。判断用 `path.relative` 而非 `startsWith`——后者会误放行同级的 `workspace-evil`。新增工具时务必同样走它。
+- **沙箱防的是手滑，不是攻击**：`execute_command` 带 `shell: true`，模型仍可在命令里用绝对路径或 `cd ..` 绕过。别把它当成安全边界。
+- **`WORK_DIR` = `process.cwd()/workspace`**，运行位置决定沙箱边界，因此必须在项目根目录启动；Agent 生成的项目落在 `workspace/` 下。
+- **命令输出会回传给模型**，超长只保留尾部 `MAX_OUTPUT_CHARS`（8000）字符并附省略说明。stdin 仍是 `inherit`，交互式提问可以由人在终端回答。
 - **常驻进程靠启发式判定**：命令匹配 `/(^|\s)(dev|start|serve|preview)$|vite|next dev/` 时，10 秒内不 `close` 就当作"已在后台运行"返回成功。新增 dev 类命令要同步扩这个正则。
-- **系统提示词里的工具名和实际对不上**：提示词写 `listDirectory_file`，真实工具名是 `list_directory`。
-- `list_directory` 对 `fs.readdir` 的字符串数组取 `file.name`，结果恒为 `undefined`。
+- **`shell: true` 在 Windows 走 cmd.exe**：`case1` 里的 `echo -e "n\nn" | pnpm create vite ...` 是 bash 语法，在 cmd 下不生效，且 `pnpm create vite` 可能因交互提问而超时。改用非交互参数（如 `--template react-ts` 配合预置答案）更稳。
 - 文件末尾的 `setTimeout(..., 1000000)` 让进程跑完后多存活约 16 分钟才退出。
 
 ## 环境
