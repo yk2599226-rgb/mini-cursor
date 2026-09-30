@@ -17,6 +17,8 @@ import {
     WORK_DIR
 } from './all-tool.mjs';
 
+import chalk from 'chalk'; //颜色输出 突出重点 
+
 const model = new ChatOpenAI({
     modelName: 'deepseek-v4-pro',
     apiKey: process.env.OPENAI_API_KEY,
@@ -83,6 +85,8 @@ async function runAgentWithTools(query,maxIterations=30){
     ];
     // ReAct 循环是Agent执行流程机制
     for(let i = 0;i < maxIterations;i++){
+        // 轮次要写在循环体内：i 是 for 的块级变量，循环外访问不到
+        console.log(chalk.bgGreen(`正在等待ai第${i + 1}次Ai思考`));
         const response = await modelWithTools.invoke(messages);
         messages.push(response);
         if (!response.tool_calls || response.tool_calls.length === 0) {

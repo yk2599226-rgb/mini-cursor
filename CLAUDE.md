@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 常用命令
 
 ```bash
-npm install              # 安装依赖
+pnpm install             # 安装依赖（本项目用 pnpm，锁文件为 pnpm-lock.yaml）
 node src/mini_cursor.mjs # 运行 Agent（必须在项目根目录启动，原因见下）
 ```
 
@@ -39,5 +39,5 @@ node src/mini_cursor.mjs # 运行 Agent（必须在项目根目录启动，原�
 ## 环境
 
 - `.env` 只需 `OPENAI_API_KEY`（填的是 DeepSeek 的 key）。模型名 `deepseek-v4-pro` 与 baseURL 硬编码在 [src/mini_cursor.mjs:19-26](src/mini_cursor.mjs#L19-L26)，换供应商改这里。
-- 依赖：`@langchain/core`、`@langchain/openai`、`dotenv`、`zod ^3.25`（现有代码用的是 v3 风格 API，该版本虽内置 `zod/v4` 子路径但不要混用）。
-- 当前目录**不是 git 仓库**，需要版本管理得先 `git init`。
+- 依赖：`@langchain/core`、`@langchain/openai`、`dotenv`、`zod ^3.25`（现有代码用的是 v3 风格 API，该版本虽内置 `zod/v4` 子路径但不要混用）、`chalk ^6`（仅终端着色）。
+- **包管理器是 pnpm**，锁文件为 `pnpm-lock.yaml`。不要再引入 `package-lock.json`——两种锁文件并存会让不同人装出不同的依赖树。
